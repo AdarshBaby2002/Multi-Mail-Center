@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Email Multi-Sender Bot</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+<body class="bg-gray-100 min-h-screen p-6">
+
+    <div class="max-w-3xl mx-auto bg-white shadow-lg rounded-2xl p-6">
+        
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">📧 Send Email From Multiple Accounts</h2>
+
+        <!-- Add Sender Button -->
+        <button onclick="addSender()" 
+            class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition mb-4">
+            ➕ Add Sender Email
+        </button>
+
+        <!-- Sender List -->
+        <div id="sender-list" class="space-y-4"></div>
+
+        <div class="mt-6">
+            <label class="font-semibold text-gray-700">Receiver Email</label>
+            <input id="receiver" type="email" 
+                class="w-full mt-1 p-3 border rounded-lg shadow-sm focus:ring focus:ring-blue-200"
+                placeholder="receiver@example.com">
+        </div>
+
+        <div class="mt-4">
+            <label class="font-semibold text-gray-700">Subject</label>
+            <input id="subject" type="text" 
+                class="w-full mt-1 p-3 border rounded-lg shadow-sm focus:ring focus:ring-blue-200"
+                placeholder="Email Subject">
+        </div>
+
+        <div class="mt-4">
+            <label class="font-semibold text-gray-700">Message</label>
+            <textarea id="message" rows="5"
+                class="w-full mt-1 p-3 border rounded-lg shadow-sm focus:ring focus:ring-blue-200"
+                placeholder="Email content..."></textarea>
+        </div>
+
+        <button onclick="sendEmails()" 
+            class="bg-green-600 text-white mt-6 px-6 py-3 rounded-xl hover:bg-green-700 transition w-full text-lg font-bold">
+            🚀 Send Emails
+        </button>
+
+        <pre id="output" class="bg-gray-800 text-green-400 mt-6 p-4 rounded-xl whitespace-pre-wrap"></pre>
+
+    </div>
+
+
+<script>
+// Add a sender input block
+function addSender() {
+    const id = Date.now();
+    const box = document.createElement("div");
+    box.className = "sender-box bg-gray-50 p-4 rounded-xl shadow-md border relative";
+
+    box.id = "sender-" + id;
+
+    box.innerHTML = `
+        <button class="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded-md text-sm hover:bg-red-600"
+            onclick="removeSender('${id}')">
+            ✖ Remove
+        </button>
+
+        <label class="font-semibold text-gray-700">Email</label>
+        <input type="email" 
+            class="sender-email w-full mt-1 p-3 border rounded-lg shadow-sm focus:ring focus:ring-blue-200"
+            placeholder="example@gmail.com">
+
+        <label class="font-semibold text-gray-700 mt-3 block">App Password</label>
+        <input type="text" 
+            class="sender-pass w-full mt-1 p-3 border rounded-lg shadow-sm focus:ring focus:ring-blue-200"
+            placeholder="16-digit Gmail App Password">
+    `;
+
+    document.getElementById("sender-list").appendChild(box);
+}
+
+// Remove sender box
+function removeSender(id) {
+    document.getElementById("sender-" + id).remove();
+}
+
+// Send emails
+async function sendEmails() {
+    const senderBoxes = document.querySelectorAll(".sender-box");
+
+    if (senderBoxes.length === 0) {
+        alert("Please add at least one sender email.");
+        return;
+    }
+
+    const senders = [];
+
+    senderBoxes.forEach(box => {
+        const email = box.querySelector(".sender-email").value.trim();
+        const password = box.querySelector(".sender-pass").value.trim();
+
+        if (email && password) {
+            senders.push({ email, password });
+        }
+    });
+
+    if (senders.length === 0) {
+        alert("Please fill at least one sender's email and password.");
+        return;
+    }
+
+    const receiver = document.getElementById("receiver").value.trim();
+    const subject = document.getElementById("subject").value.trim();
+    const message = document.getElementById("message").value.trim();
+
+    let res = await fetch("/send-emails", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ senders, receiver, subject, message })
+    });
+
+    let data = await res.json();
+    document.getElementById("output").textContent = JSON.stringify(data, null, 2);
+}
+</script>
+
+</body>
+</html>
